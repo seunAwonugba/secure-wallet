@@ -1,0 +1,61 @@
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
+import {
+  EMAIL_REQUIRED,
+  FIRST_NAME_REQUIRED,
+  INVALID_EMAIL,
+  INVALID_ROLE,
+  LAST_NAME_REQUIRED,
+  PASSWORD_REQUIRED,
+} from '../constant/constants';
+import { IsEmail, IsEnum, IsNotEmpty } from 'class-validator';
+import { Role } from '../enum/role.enum';
+import { Exclude } from 'class-transformer';
+
+@Entity('users')
+export class User {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column()
+  @IsNotEmpty({ message: FIRST_NAME_REQUIRED })
+  firstName: string;
+
+  @Column()
+  @IsNotEmpty({ message: LAST_NAME_REQUIRED })
+  lastName: string;
+
+  @Column({ unique: true })
+  @IsEmail({}, { message: INVALID_EMAIL }) // Validates format
+  @IsNotEmpty({ message: EMAIL_REQUIRED })
+  email: string;
+
+  @Column()
+  @Exclude()
+  @IsNotEmpty({ message: PASSWORD_REQUIRED })
+  password: string;
+
+  @Column({
+    type: 'enum',
+    enum: Role,
+    nullable: true,
+    default: Role.User,
+  })
+  @IsEnum(Role, { message: INVALID_ROLE })
+  role: string;
+
+  @CreateDateColumn()
+  createdAt: Date;
+
+  @UpdateDateColumn()
+  updatedAt: Date;
+
+  constructor(partial: Partial<User>) {
+    Object.assign(this, partial);
+  }
+}
