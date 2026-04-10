@@ -1,0 +1,29 @@
+import { ExceptionFilter, Catch, ArgumentsHost } from '@nestjs/common';
+import { Response } from 'express';
+import { ReasonPhrases, StatusCodes } from 'http-status-codes';
+import { QueryFailedError } from 'typeorm';
+import { EMAIL_EXIST } from '../constant/constants';
+import { IQueryFailedErrorWithCode } from '../interfaces/query.failed.interface';
+
+@Catch(QueryFailedError)
+export class UniqueConstraintFilter implements ExceptionFilter {
+  catch(exception: IQueryFailedErrorWithCode, host: ArgumentsHost) {
+    const ctx = host.switchToHttp();
+    const response = ctx.getResponse<Response>();
+    // const request = ctx.getRequest<Request>();
+
+    if (exception.code == 'ER_DUP_ENTRY') {
+      response.status(StatusCodes.CONFLICT).json({
+        success: false,
+        message: EMAIL_EXIST,
+        statusCode: StatusCodes.CONFLICT,
+      });
+    }
+
+    return response.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+      success: false,
+      message: ReasonPhrases.INTERNAL_SERVER_ERROR,
+      statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
+    });
+  }
+}

@@ -11,6 +11,7 @@ import { APP_DESC, APP_TITLE } from './constant/constants';
 import { AuthModule } from './auth/auth.module';
 import { UserModule } from './user/user.module';
 import helmet from 'helmet';
+import { UniqueConstraintFilter } from './filter/unique.filter';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -23,6 +24,7 @@ async function bootstrap() {
   const host = String(configService.get<string>('host'));
 
   app.setGlobalPrefix('api/v1');
+  app.useGlobalFilters(new UniqueConstraintFilter());
   app.useGlobalInterceptors(
     new ClassSerializerInterceptor(app.get(Reflector), {}),
   );

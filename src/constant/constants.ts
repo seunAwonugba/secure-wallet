@@ -1,6 +1,7 @@
 export const FIRST_NAME_REQUIRED = 'First name is required';
 export const LAST_NAME_REQUIRED = 'Last name is required';
 export const EMAIL_REQUIRED = 'Email is required';
+export const EMAIL_EXIST = 'Email already exist';
 export const PASSWORD_REQUIRED = 'Password is required';
 export const INVALID_EMAIL = 'Invalid email address';
 export const APP_TITLE = 'Secure Wallet';
