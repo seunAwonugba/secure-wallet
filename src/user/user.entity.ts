@@ -47,7 +47,7 @@ export class User {
     default: Role.User,
   })
   @IsEnum(Role, { message: INVALID_ROLE })
-  role: string;
+  role: Role;
 
   @CreateDateColumn()
   createdAt: Date;
