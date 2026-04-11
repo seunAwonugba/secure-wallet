@@ -13,6 +13,7 @@ import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ThrottlerStorageRedisService } from '@nest-lab/throttler-storage-redis';
 import { RolesGuard } from './guard/roles.guard';
 import { AccessTokenGuard } from './guard/accessToken.guard';
+import { WalletModule } from './wallet/wallet.module';
 
 @Module({
   imports: [
@@ -57,6 +58,7 @@ import { AccessTokenGuard } from './guard/accessToken.guard';
     }),
     AuthModule,
     UserModule,
+    WalletModule,
   ],
   controllers: [AppController, AuthController],
   providers: [

@@ -2,7 +2,12 @@ import { ExceptionFilter, Catch, ArgumentsHost } from '@nestjs/common';
 import { Response } from 'express';
 import { ReasonPhrases, StatusCodes } from 'http-status-codes';
 import { QueryFailedError } from 'typeorm';
-import { EMAIL_EXIST } from '../constant/constants';
+import {
+  EMAIL_EXIST,
+  UNIQUE_EMAIL_INDEX,
+  UNIQUE_WALLET_INDEX,
+  WALLET_EXIST,
+} from '../constant/constants';
 import { IQueryFailedErrorWithCode } from '../interfaces/query.failed.interface';
 
 @Catch(QueryFailedError)
@@ -11,14 +16,25 @@ export class UniqueConstraintFilter implements ExceptionFilter {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
     // const request = ctx.getRequest<Request>();
+    const message = exception.message;
 
     if (exception.code == 'ER_DUP_ENTRY') {
-      response.status(StatusCodes.CONFLICT).json({
-        success: false,
-        message: EMAIL_EXIST,
-        statusCode: StatusCodes.CONFLICT,
-        error: ReasonPhrases.CONFLICT,
-      });
+      if (message.includes(UNIQUE_EMAIL_INDEX)) {
+        return response.status(StatusCodes.CONFLICT).json({
+          success: false,
+          message: EMAIL_EXIST,
+          statusCode: StatusCodes.CONFLICT,
+          error: ReasonPhrases.CONFLICT,
+        });
+      }
+      if (message.includes(UNIQUE_WALLET_INDEX)) {
+        return response.status(StatusCodes.CONFLICT).json({
+          success: false,
+          message: WALLET_EXIST,
+          statusCode: StatusCodes.CONFLICT,
+          error: ReasonPhrases.CONFLICT,
+        });
+      }
     }
 
     return response.status(StatusCodes.INTERNAL_SERVER_ERROR).json({

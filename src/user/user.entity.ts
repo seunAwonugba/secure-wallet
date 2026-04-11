@@ -2,6 +2,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
@@ -12,6 +13,7 @@ import {
   INVALID_ROLE,
   LAST_NAME_REQUIRED,
   PASSWORD_REQUIRED,
+  UNIQUE_EMAIL_INDEX,
 } from '../constant/constants';
 import { IsEmail, IsEnum, IsNotEmpty } from 'class-validator';
 import { Role } from '../enum/role.enum';
@@ -30,7 +32,8 @@ export class User {
   @IsNotEmpty({ message: LAST_NAME_REQUIRED })
   lastName: string;
 
-  @Column({ unique: true })
+  @Column()
+  @Index(UNIQUE_EMAIL_INDEX, { unique: true })
   @IsEmail({}, { message: INVALID_EMAIL }) // Validates format
   @IsNotEmpty({ message: EMAIL_REQUIRED })
   email: string;
