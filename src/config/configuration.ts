@@ -14,6 +14,10 @@ export default () => ({
     host: process.env.REDIS_HOST,
     port: process.env.REDIS_PORT,
   },
+  jwt: {
+    accessTokenKey: process.env.ACCESS_TOKEN_KEY,
+    refreshTokenKey: process.env.REFRESH_TOKEN_KEY,
+  },
   port: process.env.PORT,
   host: process.env.HOST,
   salt: process.env.SALT,

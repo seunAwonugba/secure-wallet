@@ -11,7 +11,7 @@ import {
 import { ApiProperty } from '@nestjs/swagger';
 import { Match } from '../../decorator/match.decorator';
 
-export class SignUpDto {
+export class SignupDto {
   @IsNotEmpty({
     message: FIRST_NAME_REQUIRED,
   })
@@ -42,4 +42,15 @@ export class SignUpDto {
 
   @Match('password', { message: PASSWORD_MATCH })
   confirmPassword: string;
+}
+
+export class SigninDto {
+  @ApiProperty()
+  @IsNotEmpty({ message: EMAIL_REQUIRED })
+  @IsEmail({}, { message: INVALID_EMAIL })
+  @ApiProperty()
+  email: string;
+
+  @IsNotEmpty({ message: PASSWORD_REQUIRED })
+  password: string;
 }

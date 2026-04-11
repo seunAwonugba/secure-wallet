@@ -17,6 +17,7 @@ export class UniqueConstraintFilter implements ExceptionFilter {
         success: false,
         message: EMAIL_EXIST,
         statusCode: StatusCodes.CONFLICT,
+        error: ReasonPhrases.CONFLICT,
       });
     }
 
@@ -24,6 +25,7 @@ export class UniqueConstraintFilter implements ExceptionFilter {
       success: false,
       message: ReasonPhrases.INTERNAL_SERVER_ERROR,
       statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
+      error: ReasonPhrases.INTERNAL_SERVER_ERROR,
     });
   }
 }

@@ -12,7 +12,18 @@ export class UserService {
   ) {}
 
   async createUser(user: IUser) {
-    const createUser = await this.usersRepository.save(user);
-    return createUser;
+    const createUser = this.usersRepository.create(user);
+    const saveUser = await this.usersRepository.save(createUser);
+    return saveUser;
+  }
+
+  async getUserByEmail(email: string) {
+    const user = await this.usersRepository.findOne({
+      where: {
+        email,
+      },
+    });
+
+    return user;
   }
 }

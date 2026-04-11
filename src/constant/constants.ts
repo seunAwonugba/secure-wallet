@@ -7,6 +7,7 @@ export const INVALID_EMAIL = 'Invalid email address';
 export const APP_TITLE = 'Secure Wallet';
 export const APP_DESC = 'Secure Wallet';
 export const INVALID_ROLE = 'Invalid role';
+export const INCORRECT_CREDENTIALS = 'Invalid credentials';
 export const PASSWORD_MATCH = 'Password does not match';
 export const STRONG_PASSWORD =
   'Your password must be at least 8 characters long, contain at least one number and have a mixture of uppercase and lowercase letters';
