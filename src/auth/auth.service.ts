@@ -1,4 +1,8 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { UserService } from '../user/user.service';
 import { ISignin, IToken } from '../interfaces/auth.interface';
 import { INCORRECT_CREDENTIALS } from '../constant/constants';
@@ -26,6 +30,28 @@ export class AuthService {
 
     if (!isMatch) {
       throw new UnauthorizedException(INCORRECT_CREDENTIALS);
+    }
+
+    const tokenPayload = {
+      id: getUser.id,
+      email: getUser.email,
+      role: getUser.role,
+    };
+
+    const tokens = await this.generateTokens(tokenPayload);
+
+    return {
+      getUser,
+      tokens,
+    };
+  }
+
+  async refreshToken(payload: IToken) {
+    const { id } = payload;
+    const getUser = await this.userService.getUser(id);
+
+    if (!getUser) {
+      throw new ForbiddenException();
     }
 
     const tokenPayload = {

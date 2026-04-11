@@ -12,6 +12,7 @@ import { ThrottlerGuard, ThrottlerModule, minutes } from '@nestjs/throttler';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ThrottlerStorageRedisService } from '@nest-lab/throttler-storage-redis';
 import { RolesGuard } from './guard/roles.guard';
+import { AccessTokenGuard } from './guard/accessToken.guard';
 
 @Module({
   imports: [
@@ -72,6 +73,10 @@ import { RolesGuard } from './guard/roles.guard';
     {
       provide: APP_INTERCEPTOR,
       useClass: ClassSerializerInterceptor,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: AccessTokenGuard,
     },
   ],
 })

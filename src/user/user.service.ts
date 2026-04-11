@@ -26,4 +26,14 @@ export class UserService {
 
     return user;
   }
+
+  async getUser(id: string) {
+    const user = await this.usersRepository.findOne({
+      where: {
+        id,
+      },
+    });
+
+    return user;
+  }
 }

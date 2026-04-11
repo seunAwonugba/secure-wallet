@@ -6,7 +6,9 @@ import {
   LAST_NAME_REQUIRED,
   PASSWORD_MATCH,
   PASSWORD_REQUIRED,
+  REFRESH_TOKEN_REQUIRED,
   STRONG_PASSWORD,
+  USER_ID_REQUIRED,
 } from '../../constant/constants';
 import { ApiProperty } from '@nestjs/swagger';
 import { Match } from '../../decorator/match.decorator';
@@ -28,6 +30,7 @@ export class SignupDto {
   @ApiProperty()
   email: string;
 
+  @ApiProperty()
   @IsNotEmpty({ message: PASSWORD_REQUIRED })
   @IsStrongPassword(
     {
@@ -40,6 +43,7 @@ export class SignupDto {
   )
   password: string;
 
+  @ApiProperty()
   @Match('password', { message: PASSWORD_MATCH })
   confirmPassword: string;
 }
@@ -51,6 +55,18 @@ export class SigninDto {
   @ApiProperty()
   email: string;
 
+  @ApiProperty()
   @IsNotEmpty({ message: PASSWORD_REQUIRED })
   password: string;
+}
+
+export class RefreshTokenDto {
+  @ApiProperty()
+  @IsNotEmpty({ message: USER_ID_REQUIRED })
+  @ApiProperty()
+  userId: string;
+
+  @ApiProperty()
+  @IsNotEmpty({ message: REFRESH_TOKEN_REQUIRED })
+  refreshToken: string;
 }
