@@ -14,6 +14,7 @@ import {
   INVALID_TRX_TYPE,
   WALLET_NOT_FOUND,
 } from '../constant/constants';
+import { paginate, PaginateQuery } from 'nestjs-paginate';
 
 @Injectable()
 export class TransactionService {
@@ -95,5 +96,37 @@ export class TransactionService {
     );
 
     return createTransaction;
+  }
+
+  async getTransaction(id: string) {
+    const transaction = await this.transactionRepository.findOne({
+      where: {
+        id,
+      },
+    });
+
+    return transaction;
+  }
+
+  async getTransactions(query: PaginateQuery) {
+    const transaction = paginate(query, this.transactionRepository, {
+      sortableColumns: ['type', 'amount', 'status', 'createdAt'],
+      nullSort: 'last',
+      defaultSortBy: [['createdAt', 'DESC']],
+      searchableColumns: ['amount', 'reference', 'status', 'type'],
+      filterableColumns: {
+        reference: true,
+        type: true,
+        amount: true,
+        status: true,
+      },
+    });
+    return transaction;
+  }
+
+  async getTransactionsByUserId() {
+    const transaction = await this.transactionRepository.find();
+
+    return transaction;
   }
 }

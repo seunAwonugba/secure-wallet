@@ -13,11 +13,18 @@ import { UserModule } from './user/user.module';
 import helmet from 'helmet';
 import { UniqueConstraintFilter } from './filter/unique.filter';
 import { CatchEverythingFilter } from './filter/catch-everything.filter';
+import { updateGlobalConfig } from 'nestjs-paginate';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.enableCors();
   app.use(helmet());
+  updateGlobalConfig({
+    // this is default configuration
+    defaultOrigin: undefined,
+    defaultLimit: 20,
+    defaultMaxLimit: 100,
+  });
 
   const configService = app.get(ConfigService);
 
