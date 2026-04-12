@@ -191,10 +191,15 @@ Registers a new user and returns user data.
 ```json
 // Request
 {
+  "firstName": "Jane",
+  "lastName": "Doe",
   "email": "user@example.com",
-  "password": "StrongPassword123!"
+  "password": "StrongPassword123!",
+  "confirmPassword": "StrongPassword123!"
 }
 ```
+
+Password requirements enforced by `@IsStrongPassword`: minimum 8 characters, at least 1 uppercase letter, 1 number, and 1 symbol. `confirmPassword` must match `password` exactly (enforced by a custom `@Match` decorator).
 
 ### Authentication — `POST /api/v1/auth/login`
 
@@ -244,12 +249,21 @@ Creates a credit or debit transaction against a wallet. **Fully atomic with row-
 ```json
 // Request
 {
-  "walletId": "uuid",
-  "amount": 100.0,
+  "walletId": "0beb1498-f0c2-4f5b-aca6-23b51e548084",
   "type": "debit",
+  "amount": "100.00",
   "idempotencyKey": "unique-client-generated-key"
 }
 ```
+
+Field rules enforced by the DTO:
+
+| Field            | Type   | Validation                                              |
+| ---------------- | ------ | ------------------------------------------------------- |
+| `walletId`       | string | `@IsNotEmpty`                                           |
+| `type`           | string | `@IsEnum(TrxType)` — must be `"credit"` or `"debit"`    |
+| `amount`         | string | `@IsNotEmpty`, `@IsPositive` — must be a positive value |
+| `idempotencyKey` | string | `@IsNotEmpty`                                           |
 
 ```json
 // Response
@@ -382,23 +396,32 @@ No raw SQL is constructed anywhere in the codebase. The `dataSource.query()` esc
 All incoming request bodies are validated by `class-validator` before they reach any service. Invalid input is rejected at the controller boundary with a structured 400 response — it never touches the database layer.
 
 ```typescript
-// TransactionDto example
-@IsUUID()
+// TransactionDto — actual decorators used
+@IsNotEmpty({ message: WALLET_ID_REQUIRED })
 walletId: string;
 
-@IsNumber()
-@Min(0.01)
-amount: number;
+@IsEnum(TrxType, { message: INVALID_TRX_TYPE })
+@IsNotEmpty({ message: TRX_TYPE_REQUIRED })
+type: TrxType;
 
-@IsEnum(TrxType)
-type: string;
+@IsPositive({ message: AMOUNT_POSITIVE })
+@IsNotEmpty({ message: AMOUNT_REQUIRED })
+amount: string;
 
-@IsString()
-@IsNotEmpty()
+@IsNotEmpty({ message: IDEMPOTENCY_KEY_REQUIRED })
 idempotencyKey: string;
 ```
 
-A malformed `walletId` like `'; DROP TABLE wallet; --` is rejected as "must be a UUID" before any query runs.
+```typescript
+// SignupDto — password strength enforced at registration
+@IsStrongPassword({ minLength: 8, minUppercase: 1, minNumbers: 1, minSymbols: 1 })
+password: string;
+
+@Match('password', { message: PASSWORD_MATCH })
+confirmPassword: string;
+```
+
+A request with `type: "transfer"` is rejected with `INVALID_TRX_TYPE` before any query runs. A request with `amount: -50` is rejected with `AMOUNT_POSITIVE`. All error messages are defined in the shared `constants` file — no magic strings in DTOs.
 
 ### No Dynamic Query Construction
 
@@ -430,13 +453,15 @@ A user cannot request another user's wallet by changing a URL parameter because 
 ### API2 — Broken Authentication
 
 - Passwords are hashed with `bcrypt` (adaptive cost factor, not reversible)
+- `@IsStrongPassword` at the DTO layer enforces a minimum password policy (8 chars, 1 uppercase, 1 number, 1 symbol) before the hash is even computed — weak passwords are rejected at the boundary
+- The custom `@Match` decorator ensures `confirmPassword` equals `password` at registration, preventing typo-induced lockouts
 - JWT `accessToken` expires in 15 minutes, limiting the damage window from token theft
 - `refreshToken` expires in 7 days and is issued via a dedicated endpoint protected by `RefreshTokenGuard`
 - Failed login returns a generic `INCORRECT_CREDENTIALS` message regardless of whether the email exists or the password was wrong — this prevents user enumeration
 
 ### API3 — Broken Object Property Level Authorization (Mass Assignment)
 
-DTOs are the only gateway into the service layer. Properties like `balance`, `role`, `status`, and `createdAt` are never included in any DTO. Even if a client sends `{ "balance": 999999, "role": "admin" }`, those keys are stripped before the object reaches any service method. TypeORM entities are never directly hydrated from raw request bodies.
+DTOs are the only gateway into the service layer. The `SignupDto` accepts only `firstName`, `lastName`, `email`, `password`, and `confirmPassword` — fields like `role`, `id`, and `createdAt` are never present. The `TransactionDto` accepts only `walletId`, `type`, `amount`, and `idempotencyKey` — `balance`, `status`, and `reference` cannot be set by a client. Combined with `ValidationPipe`'s `forbidNonWhitelisted: true`, any request that includes an undeclared field is rejected with a 400 rather than silently stripped. TypeORM entities are never directly hydrated from raw request bodies.
 
 ### API4 — Unrestricted Resource Consumption
 
