@@ -4,7 +4,7 @@ import { StatusCodes } from 'http-status-codes';
 import { Request } from 'express';
 import { IToken } from '../interfaces/auth.interface';
 import { Roles } from '../decorator/roles.decorator';
-import { Role } from '../enum/role.enum';
+import { Role } from '../enum/entity.enum';
 
 @Controller('wallet')
 export class WalletController {

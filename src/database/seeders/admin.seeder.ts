@@ -2,8 +2,8 @@ import { DataSource } from 'typeorm';
 import { Seeder } from 'typeorm-extension';
 import { User } from '../../user/user.entity';
 import * as bcrypt from 'bcrypt';
-import { Role } from '../../enum/role.enum';
 import { config } from 'dotenv';
+import { Role } from '../../enum/entity.enum';
 config();
 export default class AdminSeeder implements Seeder {
   public async run(dataSource: DataSource): Promise<void> {

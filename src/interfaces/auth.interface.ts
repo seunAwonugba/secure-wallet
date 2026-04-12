@@ -1,4 +1,4 @@
-import { Role } from '../enum/role.enum';
+import { Role } from '../enum/entity.enum';
 
 export interface ISignin {
   email: string;

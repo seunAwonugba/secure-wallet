@@ -4,6 +4,7 @@ import {
   Entity,
   Index,
   JoinColumn,
+  OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
@@ -11,6 +12,7 @@ import {
 import { UNIQUE_WALLET_INDEX, USER_ID_REQUIRED } from '../constant/constants';
 import { IsNotEmpty } from 'class-validator';
 import { User } from '../user/user.entity';
+import { Transaction } from '../transaction/transaction.entity';
 
 @Entity('wallets')
 export class Wallet {
@@ -25,6 +27,9 @@ export class Wallet {
   @OneToOne(() => User)
   @JoinColumn({ name: 'userId' })
   user: User;
+
+  @OneToMany(() => Transaction, (transaction) => transaction.wallet)
+  transactions: Transaction[];
 
   @Column({
     type: 'decimal',

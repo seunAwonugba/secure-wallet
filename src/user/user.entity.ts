@@ -16,8 +16,8 @@ import {
   UNIQUE_EMAIL_INDEX,
 } from '../constant/constants';
 import { IsEmail, IsEnum, IsNotEmpty } from 'class-validator';
-import { Role } from '../enum/role.enum';
 import { Exclude } from 'class-transformer';
+import { Role } from '../enum/entity.enum';
 
 @Entity('users')
 export class User {
@@ -46,7 +46,7 @@ export class User {
   @Column({
     type: 'enum',
     enum: Role,
-    nullable: true,
+    nullable: false,
     default: Role.User,
   })
   @IsEnum(Role, { message: INVALID_ROLE })

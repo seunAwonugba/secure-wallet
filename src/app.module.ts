@@ -15,6 +15,7 @@ import { RolesGuard } from './guard/roles.guard';
 import { AccessTokenGuard } from './guard/accessToken.guard';
 import { WalletModule } from './wallet/wallet.module';
 import { CatchEverythingFilter } from './filter/catch-everything.filter';
+import { TransactionModule } from './transaction/transaction.module';
 
 @Module({
   imports: [
@@ -60,6 +61,7 @@ import { CatchEverythingFilter } from './filter/catch-everything.filter';
     AuthModule,
     UserModule,
     WalletModule,
+    TransactionModule,
   ],
   controllers: [AppController, AuthController],
   providers: [
