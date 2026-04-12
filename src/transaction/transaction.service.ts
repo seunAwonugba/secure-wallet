@@ -6,7 +6,10 @@ import {
 import { Transaction } from './transaction.entity';
 import { DataSource, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
-import { ITransaction } from '../interfaces/transaction.interface';
+import {
+  ICreateTransactionResult,
+  ITransaction,
+} from '../interfaces/transaction.interface';
 import { Wallet } from '../wallet/wallet.entity';
 import { Status, TrxType } from '../enum/entity.enum';
 import {
@@ -15,6 +18,7 @@ import {
   WALLET_NOT_FOUND,
 } from '../constant/constants';
 import { paginate, PaginateQuery } from 'nestjs-paginate';
+import { RedisService } from '../redis/redis.service';
 
 @Injectable()
 export class TransactionService {
@@ -22,15 +26,46 @@ export class TransactionService {
     @InjectRepository(Transaction)
     private transactionRepository: Repository<Transaction>,
     private dataSource: DataSource,
+    private redisService: RedisService,
   ) {}
 
   async createTransaction(transaction: ITransaction) {
     const { walletId, type, amount, idempotencyKey } = transaction;
+
+    //solves idempotency
+    const cached = await this.redisService.get(idempotencyKey);
+
+    if (cached) {
+      return JSON.parse(cached) as ICreateTransactionResult;
+    }
+
     const createTransaction = await this.dataSource.transaction(
       async (manager) => {
+        //solves processing duplicate idempotency key
+        const getTransactionByIdempotencyKey = await manager.findOne(
+          Transaction,
+          {
+            where: { idempotencyKey },
+          },
+        );
+
+        if (getTransactionByIdempotencyKey) {
+          const walletId = getTransactionByIdempotencyKey.walletId;
+          const wallet = await manager.findOneBy(Wallet, { id: walletId });
+          return {
+            transaction: getTransactionByIdempotencyKey,
+            wallet,
+          };
+        }
+
         //get wallet
-        const getWallet = await manager.findOneBy(Wallet, {
-          id: walletId,
+        const getWallet = await manager.findOne(Wallet, {
+          where: {
+            id: walletId,
+          },
+          lock: {
+            mode: 'pessimistic_write',
+          },
         });
 
         if (!getWallet) {
@@ -93,6 +128,11 @@ export class TransactionService {
           wallet,
         };
       },
+    );
+    await this.redisService.setWithExpiry(
+      idempotencyKey,
+      JSON.stringify(createTransaction),
+      86400,
     );
 
     return createTransaction;

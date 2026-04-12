@@ -17,9 +17,14 @@ import { WalletModule } from './wallet/wallet.module';
 import { CatchEverythingFilter } from './filter/catch-everything.filter';
 import { TransactionModule } from './transaction/transaction.module';
 import { CustomThrottlerGuard } from './guard/custom-throttler.guard';
+import { RedisModule } from './redis/redis.module';
+import { CacheModule } from '@nestjs/cache-manager';
 
 @Module({
   imports: [
+    CacheModule.register({
+      isGlobal: true,
+    }),
     ConfigModule.forRoot({
       isGlobal: true,
       load: [configuration],
@@ -63,6 +68,7 @@ import { CustomThrottlerGuard } from './guard/custom-throttler.guard';
     UserModule,
     WalletModule,
     TransactionModule,
+    RedisModule,
   ],
   controllers: [AppController, AuthController],
   providers: [
