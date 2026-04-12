@@ -1,20 +1,31 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { User } from './user.entity';
 import { IUser } from '../interfaces/user.interface';
+import { Wallet } from '../wallet/wallet.entity';
 
 @Injectable()
 export class UserService {
   constructor(
     @InjectRepository(User)
     private usersRepository: Repository<User>,
+    private dataSource: DataSource,
   ) {}
 
   async createUser(user: IUser) {
-    const createUser = this.usersRepository.create(user);
-    const saveUser = await this.usersRepository.save(createUser);
-    return saveUser;
+    const createUser = await this.dataSource.transaction(async (manager) => {
+      const createUser = await manager.save(User, user);
+
+      //ensures every user has a wallet
+      await manager.save(Wallet, {
+        userId: createUser.id,
+      });
+
+      return createUser;
+    });
+
+    return createUser;
   }
 
   async getUserByEmail(email: string) {

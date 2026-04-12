@@ -2,6 +2,8 @@ import { Injectable, CanActivate, ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { ROLES_KEY } from '../constant/constants';
 import { Role } from '../enum/role.enum';
+import { Request } from 'express';
+import { IToken } from '../interfaces/auth.interface';
 
 @Injectable()
 export class RolesGuard implements CanActivate {
@@ -12,10 +14,19 @@ export class RolesGuard implements CanActivate {
       context.getHandler(),
       context.getClass(),
     ]);
+
     if (!requiredRoles) {
       return true;
     }
-    const { user } = context.switchToHttp().getRequest();
-    return requiredRoles.some((role) => user.roles?.includes(role));
+
+    const req: Request = context.switchToHttp().getRequest();
+
+    const user = req.user as IToken;
+
+    if (!user || !user.role) {
+      return false;
+    }
+
+    return requiredRoles.includes(user.role);
   }
 }

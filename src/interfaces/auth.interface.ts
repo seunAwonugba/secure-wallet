@@ -1,3 +1,5 @@
+import { Role } from '../enum/role.enum';
+
 export interface ISignin {
   email: string;
   password: string;
@@ -5,5 +7,5 @@ export interface ISignin {
 export interface IToken {
   id: string;
   email: string;
-  role: string;
+  role: Role;
 }

@@ -22,17 +22,15 @@ export class UniqueConstraintFilter implements ExceptionFilter {
       if (message.includes(UNIQUE_EMAIL_INDEX)) {
         return response.status(StatusCodes.CONFLICT).json({
           success: false,
-          message: EMAIL_EXIST,
           statusCode: StatusCodes.CONFLICT,
-          error: ReasonPhrases.CONFLICT,
+          message: EMAIL_EXIST,
         });
       }
       if (message.includes(UNIQUE_WALLET_INDEX)) {
         return response.status(StatusCodes.CONFLICT).json({
           success: false,
-          message: WALLET_EXIST,
           statusCode: StatusCodes.CONFLICT,
-          error: ReasonPhrases.CONFLICT,
+          message: WALLET_EXIST,
         });
       }
     }

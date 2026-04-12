@@ -1,4 +1,4 @@
-import { NestFactory, Reflector } from '@nestjs/core';
+import { HttpAdapterHost, NestFactory, Reflector } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ConfigService } from '@nestjs/config';
 import { ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common';
@@ -12,6 +12,7 @@ import { AuthModule } from './auth/auth.module';
 import { UserModule } from './user/user.module';
 import helmet from 'helmet';
 import { UniqueConstraintFilter } from './filter/unique.filter';
+import { CatchEverythingFilter } from './filter/catch-everything.filter';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -24,7 +25,12 @@ async function bootstrap() {
   const host = String(configService.get<string>('host'));
 
   app.setGlobalPrefix('api/v1');
-  app.useGlobalFilters(new UniqueConstraintFilter());
+  const httpAdapterHost = app.get(HttpAdapterHost);
+
+  app.useGlobalFilters(
+    new CatchEverythingFilter(httpAdapterHost),
+    new UniqueConstraintFilter(),
+  );
   app.useGlobalInterceptors(
     new ClassSerializerInterceptor(app.get(Reflector), {}),
   );

@@ -4,22 +4,26 @@ import {
   ValidationArguments,
 } from 'class-validator';
 
-export function Match(property: string, validationOptions?: ValidationOptions) {
-  return (object: any, propertyName: string) => {
+export function Match<T>(
+  property: keyof T,
+  validationOptions?: ValidationOptions,
+) {
+  return (object: T, propertyName: string) => {
     registerDecorator({
       name: 'Match',
-      target: object.constructor,
-      propertyName: propertyName,
+      target: (object as object).constructor,
+      propertyName,
       constraints: [property],
       options: validationOptions,
       validator: {
-        validate(value: any, args: ValidationArguments) {
-          const [relatedPropertyName] = args.constraints;
-          const relatedValue = (args.object as any)[relatedPropertyName];
+        validate(value: unknown, args: ValidationArguments): boolean {
+          const [relatedPropertyName] = args.constraints as [keyof T];
+          const relatedValue = (args.object as T)[relatedPropertyName];
           return value === relatedValue;
         },
-        defaultMessage(args: ValidationArguments) {
-          return `${args.property} must match ${args.constraints[0]}`;
+        defaultMessage(args: ValidationArguments): string {
+          const [relatedPropertyName] = args.constraints as [keyof T];
+          return `${args.property} must match ${String(relatedPropertyName)}`;
         },
       },
     });
