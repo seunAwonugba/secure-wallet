@@ -7,6 +7,7 @@ export const EMAIL_EXIST = 'Email already exist';
 export const WALLET_EXIST = 'Wallet already exist';
 export const TRX_COMPLETED = 'Transaction previously completed';
 export const WALLET_NOT_FOUND = 'Wallet not found';
+export const INSUFFICIENT_BALANCE = 'Insufficient wallet balance';
 export const WALLET_ID_REQUIRED = 'Wallet id is required';
 export const TRX_TYPE_REQUIRED = 'Transaction type is required';
 export const IDEMPOTENCY_KEY_REQUIRED = 'idempotency key is required';

@@ -9,7 +9,11 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { ITransaction } from '../interfaces/transaction.interface';
 import { Wallet } from '../wallet/wallet.entity';
 import { Status, TrxType } from '../enum/entity.enum';
-import { INVALID_TRX_TYPE, WALLET_NOT_FOUND } from '../constant/constants';
+import {
+  INSUFFICIENT_BALANCE,
+  INVALID_TRX_TYPE,
+  WALLET_NOT_FOUND,
+} from '../constant/constants';
 
 @Injectable()
 export class TransactionService {
@@ -31,10 +35,11 @@ export class TransactionService {
         if (!getWallet) {
           throw new NotFoundException(WALLET_NOT_FOUND);
         }
+        let wallet: Wallet | null;
 
         switch (type) {
           case TrxType.Credit:
-            //increment wallet
+            //increment wallet balance
             await manager.increment(
               Wallet,
               {
@@ -43,10 +48,17 @@ export class TransactionService {
               'balance',
               amount,
             );
+            wallet = await manager.findOneBy(Wallet, {
+              id: walletId,
+            });
             break;
           //decrement
           case TrxType.Debit:
-            //increment wallet
+            //check if user has enough wallet balance before debit
+            if (Number(amount) > Number(getWallet.balance)) {
+              throw new BadRequestException(INSUFFICIENT_BALANCE);
+            }
+            //decrement wallet balance
             await manager.decrement(
               Wallet,
               {
@@ -55,6 +67,10 @@ export class TransactionService {
               'balance',
               amount,
             );
+
+            wallet = await manager.findOneBy(Wallet, {
+              id: walletId,
+            });
             break;
 
           default:
@@ -69,12 +85,12 @@ export class TransactionService {
           status: Status.Success,
           idempotencyKey,
         };
-        const createTransaction = await manager.save(
-          Transaction,
-          transactionPayload,
-        );
+        const transaction = await manager.save(Transaction, transactionPayload);
 
-        return createTransaction;
+        return {
+          transaction,
+          wallet,
+        };
       },
     );
 
