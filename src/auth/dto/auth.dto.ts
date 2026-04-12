@@ -6,13 +6,12 @@ import {
   LAST_NAME_REQUIRED,
   PASSWORD_MATCH,
   PASSWORD_REQUIRED,
-  REFRESH_TOKEN_REQUIRED,
   STRONG_PASSWORD,
-  USER_ID_REQUIRED,
 } from '../../constant/constants';
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiSchema } from '@nestjs/swagger';
 import { Match } from '../../decorator/match.decorator';
 
+@ApiSchema({ name: 'RegisterRequest' })
 export class SignupDto {
   @ApiProperty()
   @IsNotEmpty({
@@ -47,6 +46,7 @@ export class SignupDto {
   confirmPassword: string;
 }
 
+@ApiSchema({ name: 'LoginRequest' })
 export class SigninDto {
   @ApiProperty()
   @IsNotEmpty({ message: EMAIL_REQUIRED })

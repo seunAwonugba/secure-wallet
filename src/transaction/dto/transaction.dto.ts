@@ -7,15 +7,16 @@ import {
   TRX_TYPE_REQUIRED,
   WALLET_ID_REQUIRED,
 } from '../../constant/constants';
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiSchema } from '@nestjs/swagger';
 import { TrxType } from '../../enum/entity.enum';
 
+@ApiSchema({ name: 'TransactionProcessingRequest' })
 export class TransactionDto {
   @ApiProperty()
   @IsNotEmpty({ message: WALLET_ID_REQUIRED })
   walletId: string;
 
-  @ApiProperty()
+  @ApiProperty({ enum: [TrxType.Credit, TrxType.Debit] })
   @IsEnum(TrxType, { message: INVALID_TRX_TYPE })
   @IsNotEmpty({ message: TRX_TYPE_REQUIRED })
   type: TrxType;

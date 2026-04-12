@@ -14,6 +14,8 @@ import helmet from 'helmet';
 import { UniqueConstraintFilter } from './filter/unique.filter';
 import { CatchEverythingFilter } from './filter/catch-everything.filter';
 import { updateGlobalConfig } from 'nestjs-paginate';
+import { TransactionModule } from './transaction/transaction.module';
+import { WalletModule } from './wallet/wallet.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -59,7 +61,7 @@ async function bootstrap() {
 
   const options: SwaggerDocumentOptions = {
     operationIdFactory: (controllerKey: string, methodKey: string) => methodKey,
-    include: [AuthModule, UserModule],
+    include: [AuthModule, TransactionModule, UserModule, WalletModule],
   };
   const documentFactory = () =>
     SwaggerModule.createDocument(app, config, options);
