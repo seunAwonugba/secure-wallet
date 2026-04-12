@@ -4,9 +4,10 @@ import { TransactionController } from './transaction.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Transaction } from './transaction.entity';
 import { RedisModule } from '../redis/redis.module';
+import { Wallet } from '../wallet/wallet.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Transaction]), RedisModule],
+  imports: [TypeOrmModule.forFeature([Transaction, Wallet]), RedisModule],
   providers: [TransactionService],
   controllers: [TransactionController],
 })

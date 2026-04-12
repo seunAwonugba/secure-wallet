@@ -19,12 +19,15 @@ import {
 } from '../constant/constants';
 import { paginate, PaginateQuery } from 'nestjs-paginate';
 import { RedisService } from '../redis/redis.service';
+import { IToken } from '../interfaces/auth.interface';
 
 @Injectable()
 export class TransactionService {
   constructor(
     @InjectRepository(Transaction)
     private transactionRepository: Repository<Transaction>,
+    @InjectRepository(Wallet)
+    private walletRepository: Repository<Wallet>,
     private dataSource: DataSource,
     private redisService: RedisService,
   ) {}
@@ -148,20 +151,49 @@ export class TransactionService {
     return transaction;
   }
 
-  async getTransactions(query: PaginateQuery) {
-    const transaction = paginate(query, this.transactionRepository, {
-      sortableColumns: ['type', 'amount', 'status', 'createdAt'],
-      nullSort: 'last',
-      defaultSortBy: [['createdAt', 'DESC']],
-      searchableColumns: ['amount', 'reference', 'status', 'type'],
-      filterableColumns: {
-        reference: true,
-        type: true,
-        amount: true,
-        status: true,
-      },
-    });
-    return transaction;
+  async getTransactions(query: PaginateQuery, user?: IToken) {
+    if (!user) {
+      const transaction = paginate(query, this.transactionRepository, {
+        sortableColumns: ['type', 'amount', 'status', 'createdAt'],
+        nullSort: 'last',
+        defaultSortBy: [['createdAt', 'DESC']],
+        searchableColumns: ['amount', 'reference', 'status', 'type'],
+        filterableColumns: {
+          reference: true,
+          type: true,
+          amount: true,
+          status: true,
+        },
+      });
+      return transaction;
+    } else {
+      const { id } = user;
+      //get user
+      const getWallet = await this.walletRepository.findOne({
+        where: {
+          userId: id,
+        },
+      });
+
+      const walletId = getWallet?.id;
+
+      const transaction = paginate(query, this.transactionRepository, {
+        where: {
+          walletId,
+        },
+        sortableColumns: ['type', 'amount', 'status', 'createdAt'],
+        nullSort: 'last',
+        defaultSortBy: [['createdAt', 'DESC']],
+        searchableColumns: ['amount', 'reference', 'status', 'type'],
+        filterableColumns: {
+          reference: true,
+          type: true,
+          amount: true,
+          status: true,
+        },
+      });
+      return transaction;
+    }
   }
 
   async getTransactionsByUserId() {
