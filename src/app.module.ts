@@ -80,8 +80,10 @@ import { CacheModule } from '@nestjs/cache-manager';
     },
     {
       provide: APP_GUARD,
-      useClass: AccessTokenGuard,
+      useExisting: AccessTokenGuard,
+      // useClass: AccessTokenGuard,
     },
+    AccessTokenGuard,
     {
       provide: APP_FILTER,
       useClass: CatchEverythingFilter,

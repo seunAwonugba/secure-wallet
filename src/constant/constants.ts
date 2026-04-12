@@ -5,6 +5,7 @@ export const USER_ID_REQUIRED = 'User id is required';
 export const REFRESH_TOKEN_REQUIRED = 'Refresh token is required';
 export const EMAIL_EXIST = 'Email already exist';
 export const WALLET_EXIST = 'Wallet already exist';
+export const TEST_AMOUNT = 60;
 export const TRX_COMPLETED = 'Transaction previously completed';
 export const WALLET_NOT_FOUND = 'Wallet not found';
 export const INSUFFICIENT_BALANCE = 'Insufficient wallet balance';
