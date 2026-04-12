@@ -4,7 +4,9 @@ import { ReasonPhrases, StatusCodes } from 'http-status-codes';
 import { QueryFailedError } from 'typeorm';
 import {
   EMAIL_EXIST,
+  TRX_COMPLETED,
   UNIQUE_EMAIL_INDEX,
+  UNIQUE_IDEMPOTENCY_INDEX,
   UNIQUE_WALLET_INDEX,
   WALLET_EXIST,
 } from '../constant/constants';
@@ -31,6 +33,13 @@ export class UniqueConstraintFilter implements ExceptionFilter {
           success: false,
           statusCode: StatusCodes.CONFLICT,
           message: WALLET_EXIST,
+        });
+      }
+      if (message.includes(UNIQUE_IDEMPOTENCY_INDEX)) {
+        return response.status(StatusCodes.CONFLICT).json({
+          success: false,
+          statusCode: StatusCodes.CONFLICT,
+          message: TRX_COMPLETED,
         });
       }
     }

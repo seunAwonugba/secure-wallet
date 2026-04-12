@@ -5,7 +5,7 @@ import { User } from '../user/user.entity';
 import { ReasonPhrases, StatusCodes } from 'http-status-codes';
 import { AuthService } from './auth.service';
 import { Public } from '../decorator/public.decorator';
-import { RefreshTokenGuard } from '../guard/refreshToken.guard';
+import { RefreshTokenGuard } from '../guard/refresh-token.guard';
 import { Request } from 'express';
 import { IToken } from '../interfaces/auth.interface';
 

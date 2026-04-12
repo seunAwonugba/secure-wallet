@@ -5,7 +5,9 @@ import { Request } from 'express';
 import { IToken } from '../interfaces/auth.interface';
 import { Roles } from '../decorator/roles.decorator';
 import { Role } from '../enum/entity.enum';
+import { SkipThrottle } from '@nestjs/throttler';
 
+@SkipThrottle()
 @Controller('wallet')
 export class WalletController {
   constructor(private walletService: WalletService) {}

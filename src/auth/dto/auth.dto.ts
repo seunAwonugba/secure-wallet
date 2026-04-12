@@ -14,10 +14,10 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Match } from '../../decorator/match.decorator';
 
 export class SignupDto {
+  @ApiProperty()
   @IsNotEmpty({
     message: FIRST_NAME_REQUIRED,
   })
-  @ApiProperty()
   firstName: string;
 
   @ApiProperty()
@@ -27,7 +27,6 @@ export class SignupDto {
   @ApiProperty()
   @IsNotEmpty({ message: EMAIL_REQUIRED })
   @IsEmail({}, { message: INVALID_EMAIL })
-  @ApiProperty()
   email: string;
 
   @ApiProperty()
@@ -52,21 +51,9 @@ export class SigninDto {
   @ApiProperty()
   @IsNotEmpty({ message: EMAIL_REQUIRED })
   @IsEmail({}, { message: INVALID_EMAIL })
-  @ApiProperty()
   email: string;
 
   @ApiProperty()
   @IsNotEmpty({ message: PASSWORD_REQUIRED })
   password: string;
-}
-
-export class RefreshTokenDto {
-  @ApiProperty()
-  @IsNotEmpty({ message: USER_ID_REQUIRED })
-  @ApiProperty()
-  userId: string;
-
-  @ApiProperty()
-  @IsNotEmpty({ message: REFRESH_TOKEN_REQUIRED })
-  refreshToken: string;
 }

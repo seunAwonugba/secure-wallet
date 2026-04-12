@@ -8,14 +8,15 @@ import { AuthModule } from './auth/auth.module';
 import configuration from './config/configuration';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UserModule } from './user/user.module';
-import { ThrottlerGuard, ThrottlerModule, minutes } from '@nestjs/throttler';
+import { ThrottlerModule, minutes } from '@nestjs/throttler';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ThrottlerStorageRedisService } from '@nest-lab/throttler-storage-redis';
 import { RolesGuard } from './guard/roles.guard';
-import { AccessTokenGuard } from './guard/accessToken.guard';
+import { AccessTokenGuard } from './guard/access-token.guard';
 import { WalletModule } from './wallet/wallet.module';
 import { CatchEverythingFilter } from './filter/catch-everything.filter';
 import { TransactionModule } from './transaction/transaction.module';
+import { CustomThrottlerGuard } from './guard/custom-throttler.guard';
 
 @Module({
   imports: [
@@ -69,7 +70,7 @@ import { TransactionModule } from './transaction/transaction.module';
     AuthService,
     {
       provide: APP_GUARD,
-      useClass: ThrottlerGuard,
+      useClass: CustomThrottlerGuard,
     },
     {
       provide: APP_GUARD,
